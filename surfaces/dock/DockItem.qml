@@ -8,6 +8,7 @@ import "kit/launch"
 import "kit/motion/motion.js" as M
 import "kit/qs/plain.js" as Plain
 import "parts/dock/geometry.js" as Geo
+import "watch.js" as Watch
 
 Item {
     id: cell
@@ -18,7 +19,8 @@ Item {
     required property bool leaving
 
     // Re-evaluated when the entry list (re)loads; at startup it can still be empty.
-    readonly property var entry: AppLookup.entry(key)
+    readonly property string app: Watch.appOf(key)
+    readonly property var entry: AppLookup.entry(app)
     readonly property var liveWins: host.groups[key] ?? []
     // The windows it showed stay while it leaves (dots, line, badge go with the icon).
     readonly property Held heldWins: Held {
@@ -175,7 +177,7 @@ Item {
         smooth: true
         sourceSize.width: Geo.iconSource(implicitSize)
         sourceSize.height: Geo.iconSource(implicitSize)
-        source: IconFiles.source(cell.entry?.icon ?? cell.key, "application-x-executable")
+        source: IconFiles.source(cell.entry?.icon ?? cell.app, "application-x-executable")
         property real lift: 0
 
         // A light edge that follows the icon's own shape (round stays round): the chosen width on
@@ -305,11 +307,15 @@ Item {
     // The app's name in the shared tooltip, above its icon, at once (the pointer runs along the dock).
     Tip {
         id: tip
-        anchors.horizontalCenter: parent.horizontalCenter
+        // Centred on the icon, but inside the dock's window: a title can be wider than the icon.
+        readonly property real cellX: cell.x + (cell.parent?.x ?? 0)
+        x: Math.max(Sizes.spaceS - cellX, Math.min(host.winWidth - Sizes.spaceS - cellX - width, (cell.width - width) / 2))
         // size-exempt: the name's distance above the icon, as the tooltips of the bar keep it
         y: host.iconBottom - host.iconSize * cell.s - height - 10
         delay: 0
         shown: Config.conf.showTooltips && itemHover.hovered && host.shown && host.menuKey === "" && !cell.leaving
-        text: cell.entry?.name ?? cell.key
+        // One of several icons of the app: its window's title tells them apart.
+        readonly property string title: !Config.conf.groupWindows && (host.appWindows[cell.app]?.length ?? 0) > 1 ? (cell.wins[0]?.title ?? "") : ""
+        text: title ? (title.length > 40 ? title.slice(0, 39).trim() + "…" : title) : (cell.entry?.name ?? cell.app)
     }
 }

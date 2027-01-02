@@ -125,6 +125,7 @@ DriftPage {
 
     DriftCard {
         title: "Open windows"
+        DriftToggle { page: page; key: "groupWindows"; description: "Off: every window has its own icon" }
         DriftSegments {
             page: page
             key: "indicatorStyle"
@@ -139,7 +140,7 @@ DriftPage {
             key: "outlineScope"
             visible: page.v("indicatorStyle") === "outline"
         }
-        DriftToggle { page: page; key: "countBadge"; description: "From 2 windows on" }
+        DriftToggle { page: page; key: "countBadge"; description: "From 2 windows on"; visible: page.v("groupWindows") }
     }
 
     DriftCard {

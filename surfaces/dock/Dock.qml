@@ -69,7 +69,7 @@ Scope {
         return Hypr.isRealWindow(c ?? {}) && Watch.onDock(c, dock.monitorId, dock.activeWsId, Config.conf.windowScope);
     })
 
-    readonly property var groups: {
+    readonly property var appWindows: {
         DesktopEntries.applications.values.length;
         const g = {};
         for (const t of windows) {
@@ -80,6 +80,8 @@ Scope {
         }
         return g;
     }
+    // An icon's windows by its key: all of the app's, or one each (setting `groupWindows`).
+    readonly property var groups: Config.conf.groupWindows ? appWindows : Watch.splitWindows(appWindows)
     onGroupsChanged: sync()
     Component.onCompleted: {
         sync();
@@ -313,8 +315,7 @@ Scope {
     // Pinned apps first, then the running ones (kit/qs KeyedModel: an icon that goes leaves
     // its place animated, DockItem calls removeKey when it is gone).
     function sync() {
-        const running = Object.keys(groups).filter(k => !DockState.pinned.includes(k));
-        apps.source = DockState.pinned.concat(running);
+        apps.source = Watch.iconKeys(DockState.pinned, groups);
     }
 
     function removeKey(k) {

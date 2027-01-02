@@ -23,3 +23,23 @@ function monitorState(monitors, name) {
 function onDock(o, monitorId, activeWsId, scope) {
     return (o?.monitor ?? -2) === monitorId && (scope === "monitor" || (o?.workspace?.id ?? -1) === activeWsId);
 }
+
+// "Group windows by app" off: one icon per window. The app's first window keeps the app's key, so
+// a pinned icon turns into it in place; the others get a key of their own, `<app>\n<address>`.
+function splitWindows(groups) {
+    const out = {};
+    for (const app of Object.keys(groups))
+        groups[app].forEach((w, i) => out[i === 0 ? app : app + "\n" + w.address] = [w]);
+    return out;
+}
+
+function appOf(key) {
+    return String(key).split("\n")[0];
+}
+
+// The icons in order: the pins, then the other running apps, an app's windows side by side.
+function iconKeys(pinned, groups) {
+    const keys = Object.keys(groups);
+    const apps = pinned.concat(keys.filter(k => appOf(k) === k && !pinned.includes(k)));
+    return [].concat(...apps.map(app => [app].concat(keys.filter(k => k !== app && appOf(k) === app))));
+}

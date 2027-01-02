@@ -11,7 +11,7 @@ const mctx = {};
 vm.runInNewContext(lib("../../kit/qs/monitors.js") + "\nthis.M = { showOn };", mctx);
 const ctx = { O: { screens: (value, scr, mons, focused) => scr.filter(s => mctx.M.showOn(value, mons, focused).includes(s.name)) } };
 const wctx = {};
-vm.runInNewContext(lib("../../surfaces/dock/watch.js") + "\nthis.W = { changesMonitor, monitorState, onDock };", wctx);
+vm.runInNewContext(lib("../../surfaces/dock/watch.js") + "\nthis.W = { changesMonitor, monitorState, onDock, splitWindows, appOf, iconKeys };", wctx);
 const sctx = {};
 vm.runInNewContext(lib("../../surfaces/dock/show.js") + "\nthis.S = { shown };", sctx);
 const gctx = {};
@@ -166,4 +166,17 @@ test("room at the bottom: icon, indicator and gap; told to the bottom popups", (
         const shortcuts = JSON.parse(readFileSync(new URL(`../../parts/${part}/part.json`, import.meta.url), "utf8")).shortcuts;
         assert.ok(shortcuts.includes(`${appid}:dock-up-`) && shortcuts.includes(`${appid}:dock-down-`), part);
     }
+});
+
+test("windows not grouped: an icon each, next to each other, the first in the app's own place", () => {
+    const W = wctx.W;
+    const a1 = { address: "a1" }, a2 = { address: "a2" }, b1 = { address: "b1" }, b2 = { address: "b2" };
+    const grouped = { web: [a1], term: [b1, b2], };
+    grouped.web.push(a2);
+    const split = W.splitWindows(grouped);
+    assert.deepEqual(Object.keys(split), ["web", "web\na2", "term", "term\nb2"]);
+    assert.equal(split["term\nb2"][0], b2);
+    assert.deepEqual(Array.from(W.iconKeys(["mail", "term"], split)), ["mail", "term", "term\nb2", "web", "web\na2"]);
+    assert.deepEqual(Array.from(W.iconKeys(["mail", "term"], grouped)), ["mail", "term", "web"], "grouped: one each");
+    assert.equal(W.appOf("term\nb2"), "term");
 });

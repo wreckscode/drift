@@ -9,6 +9,7 @@ var defaults = {
     outlineWidth: "normal",
     outlineScope: "focused",
     showTooltips: true,
+    groupWindows: true,
     countBadge: true,
     hideMode: "smart",
     showAfterMs: 0,

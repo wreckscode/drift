@@ -22,6 +22,7 @@ The menu (`DockMenu.qml`) lists the app's own desktop-entry actions; closing is 
 - `windowScope`: `monitor` (default) shows the apps with windows on any workspace of this monitor, `workspace` only those on the visible one.
 - `iconSize` (128 px): on a screen too narrow for every app the dock makes its icons smaller.
 - `outlineWidth`: the edge around the focused app's icon; with `outlineScope` `running` the other running apps get half of it. The focused app's edge is always the wider one.
+- `groupWindows`: on (default), an app has one icon for all its windows; off, one icon per window, side by side, and with several windows the name on hover is the window's title. Click, middle click and menu then act on that window alone. The first window keeps the app's own key (so a pin turns into it in place), the others get `<app>\n<address>` (`watch.js` `splitWindows`).
 - `countBadge`: a number on the icon of an app with 2 or more windows.
 
 ## Files and units

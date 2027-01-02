@@ -54,6 +54,7 @@
         "indicatorStyle": {"label": "Running indicator", "options": [{"value": "outline", "label": "Outline"}, {"value": "dots", "label": "Dots"}, {"value": "line", "label": "Line"}, {"value": "none", "label": "Off"}]},
         "outlineWidth": {"label": "Outline width", "options": [{"value": "thin", "label": "Thin"}, {"value": "normal", "label": "Normal"}, {"value": "thick", "label": "Thick"}]},
         "outlineScope": {"label": "Outline on", "options": [{"value": "focused", "label": "Focused app only"}, {"value": "running", "label": "All running apps"}]},
+        "groupWindows": {"label": "Group windows by app"},
         "countBadge": {"label": "Window count on the icon"},
         "attention": {"label": "When an app wants attention", "options": [{"value": "show", "label": "Show the dock"}, {"value": "mark", "label": "Only mark the icon"}]}
     }

@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import "kit/motion"
 import "kit/qs"
 import "kit/launch"
+import "watch.js" as Watch
 
 // Right-click menu, drawn inside the dock window (the window grows upward while it is open).
 Item {
@@ -18,9 +19,10 @@ Item {
         when: menu.open
     }
     readonly property string key: heldKey.kept ?? ""
-    readonly property var entry: AppLookup.entry(key)
+    readonly property string app: Watch.appOf(key)
+    readonly property var entry: AppLookup.entry(app)
     readonly property var wins: key ? (host.groups[key] ?? []) : []
-    readonly property bool pinned: DockState.pinned.includes(key)
+    readonly property bool pinned: DockState.pinned.includes(app)
     // The app opens a new window itself ([Desktop Action new-window]): Drift's own row would repeat it.
     readonly property bool ownNewWindow: (entry?.actions ?? []).some(a => a.id === "new-window" || String(a.name).trim().toLowerCase() === "new window")
     readonly property real spaceAboveIcons: host.iconBottom - host.maxIcon
@@ -43,7 +45,7 @@ Item {
         id: panel
         shown: menu.open
         cfg: Config.motion
-        title: menu.entry?.name ?? menu.key
+        title: menu.entry?.name ?? menu.app
         x: Math.max(Sizes.spaceS, Math.min(menu.width - width - Sizes.spaceS, menu.host.menuCenter - width / 2))
         y: menu.height - menu.host.winHeight + menu.spaceAboveIcons - Sizes.spaceS - height + lift
         transformOrigin: Item.Bottom
@@ -83,7 +85,7 @@ Item {
         MenuRow {
             visible: menu.entry !== null
             text: menu.pinned ? "Unpin from dock" : "Keep in dock"
-            onClicked: menu.run(() => menu.host.togglePin(menu.key))
+            onClicked: menu.run(() => menu.host.togglePin(menu.app))
         }
         MenuRow {
             separator: true
